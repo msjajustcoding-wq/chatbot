@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7fb">
+<title>AI | 나만의 진로 상담</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #20233a;
+  --muted: #8589a0;
+  --line: #ececf4;
+  --paper: #fff;
+  --canvas: #f6f7fb;
+  --violet: #685cf6;
+  --violet-dark: #5248d9;
+  --violet-soft: #f0efff;
+  --mint: #dff6ee;
+  --shadow: 0 18px 55px rgba(37, 39, 78, .08);
+}
+* { box-sizing: border-box; }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(218, 215, 255, .55), transparent 34rem),
+    radial-gradient(ellipse at 100% 90%, rgba(206, 242, 229, .38), transparent 30rem),
+    var(--canvas);
+  font: 15px/1.55 Inter, Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+button, input, textarea { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(104, 92, 246, .25);
+  outline-offset: 3px;
+}
+.ambient { position: fixed; z-index: -1; border-radius: 50%; filter: blur(1px); pointer-events: none; }
+.ambient-one { top: 16%; right: 7%; width: 11px; height: 11px; background: #d2ccff; animation: drift 7s ease-in-out infinite; }
+.ambient-two { bottom: 12%; left: 34%; width: 7px; height: 7px; background: #b8e9d8; animation: drift 9s ease-in-out -2s infinite; }
+.app-shell {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 24px;
+  width: min(1380px, 100%);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 28px;
+}
+.profile-panel, .workspace { animation: rise-in .7s cubic-bezier(.2,.8,.2,1) both; }
+.profile-panel {
+  align-self: start;
+  padding: 25px 22px 22px;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 24px;
+  background: rgba(255,255,255,.88);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+}
+.workspace { min-width: 0; animation-delay: .08s; }
+.brand { display: flex; align-items: center; gap: 11px; margin-bottom: 30px; }
+.brand-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 15px;
+  color: white;
+  background: linear-gradient(145deg, #8276ff, #5b4ce0);
+  box-shadow: 0 8px 18px rgba(104,92,246,.25);
+}
+.brand-name { font-size: 17px; font-weight: 800; letter-spacing: -.5px; }
+.brand-note { display: block; color: var(--muted); font-size: 11px; letter-spacing: .3px; }
+.panel-heading { margin-bottom: 20px; }
+.eyebrow { color: var(--violet); font-size: 11px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; }
+h1, h2, h3, p { margin-top: 0; }
+.panel-heading h2 { margin: 6px 0 5px; font-size: 21px; letter-spacing: -.7px; }
+.panel-heading p { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+.field { margin-top: 17px; }
+.field label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 13px; font-weight: 700; }
+.field-hint { color: #a0a2b3; font-size: 11px; font-weight: 500; }
+.field input, .field textarea {
+  width: 100%;
+  border: 1px solid #e8e8f0;
+  border-radius: 12px;
+  padding: 11px 12px;
+  color: var(--ink);
+  background: #fbfbfd;
+  transition: border-color .2s, box-shadow .2s, background .2s, transform .2s;
+}
+.field input { height: 44px; }
+.field textarea { min-height: 78px; resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: #afb1bf; }
+.field input:hover, .field textarea:hover { border-color: #d8d5fa; background: white; }
+.field input:focus, .field textarea:focus { border-color: #a49cff; background: white; box-shadow: 0 0 0 4px rgba(104,92,246,.08); outline: 0; }
+.profile-progress { margin: 20px 0 16px; }
+.progress-caption { display: flex; justify-content: space-between; margin-bottom: 7px; color: var(--muted); font-size: 11px; }
+.progress-track { height: 5px; overflow: hidden; border-radius: 9px; background: #eeedf6; }
+.progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8b81ff, #5a4ce2); transition: width .45s cubic-bezier(.2,.8,.2,1); }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 750;
+  transition: transform .2s, box-shadow .2s, background .2s, opacity .2s;
+}
+.button:hover:not(:disabled) { transform: translateY(-2px); }
+.button:active:not(:disabled) { transform: translateY(0) scale(.98); }
+.button:disabled { cursor: wait; opacity: .7; }
+.save-button { width: 100%; color: white; background: linear-gradient(110deg, #7165fb, #5c50e6); box-shadow: 0 8px 17px rgba(104,92,246,.19); }
+.save-button:hover:not(:disabled) { box-shadow: 0 11px 22px rgba(104,92,246,.29); }
+.status { min-height: 19px; margin: 8px 2px 0; color: var(--muted); font-size: 12px; }
+.status.success { color: #16835d; }
+.status.error { color: #c4505b; }
+.privacy-note { display: flex; gap: 10px; margin-top: 20px; padding: 13px; border: 1px solid #edf2ef; border-radius: 14px; color: #6b8378; background: #f5fbf8; font-size: 11px; }
+.privacy-note svg { flex: 0 0 auto; margin-top: 1px; }
+.topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin: 2px 4px 19px; }
+.topbar h1 { margin: 5px 0 4px; font-size: clamp(24px, 3vw, 33px); line-height: 1.2; letter-spacing: -1.3px; }
+.topbar p { margin: 0; color: var(--muted); font-size: 14px; }
+.date-pill { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin-bottom: 3px; padding: 9px 13px; border: 1px solid rgba(255,255,255,.9); border-radius: 99px; color: #6f728a; background: rgba(255,255,255,.72); font-size: 12px; box-shadow: 0 4px 14px rgba(37,39,78,.04); }
+.date-dot { width: 7px; height: 7px; border-radius: 50%; background: #58bc92; box-shadow: 0 0 0 4px rgba(88,188,146,.13); }
+.chat-card { display: flex; min-height: calc(100vh - 138px); flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,.95); border-radius: 24px; background: rgba(255,255,255,.94); box-shadow: var(--shadow); }
+.chat-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 19px 24px; border-bottom: 1px solid #f0f0f5; }
+.assistant-id { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.assistant-avatar { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 14px; color: #5e51e5; background: var(--violet-soft); }
+.assistant-name { font-size: 14px; font-weight: 800; }
+.assistant-caption { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+.online-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ab889; }
+.download-button { min-height: 38px; padding: 0 12px; border: 1px solid #e9e8f4; color: #6b6685; background: #fff; font-size: 12px; }
+.download-button:hover:not(:disabled) { border-color: #d4d0ff; color: var(--violet-dark); background: #faf9ff; }
+.messages { display: flex; min-height: 300px; flex: 1; flex-direction: column; gap: 20px; overflow: auto; padding: 26px clamp(18px, 4vw, 48px); scroll-behavior: smooth; }
+.welcome { position: relative; display: grid; min-height: 270px; place-content: center; justify-items: center; padding: 25px 10px; text-align: center; animation: fade-up .65s .15s both; }
+.welcome-art { position: relative; display: grid; width: 82px; height: 82px; place-items: center; margin-bottom: 19px; border: 1px solid #efedff; border-radius: 27px; color: #6759ed; background: linear-gradient(145deg, #f8f6ff, #eeedff); box-shadow: 0 13px 30px rgba(104,92,246,.13); animation: float 4s ease-in-out infinite; }
+.welcome-art:before, .welcome-art:after { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #ffe28b; content: ""; }
+.welcome-art:before { top: 3px; right: -12px; animation: twinkle 2.2s ease-in-out infinite; }
+.welcome-art:after { bottom: 2px; left: -13px; width: 6px; height: 6px; background: #a6e6ce; animation: twinkle 2.2s .6s ease-in-out infinite; }
+.welcome h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.6px; }
+.welcome p { max-width: 390px; margin: 0; color: var(--muted); font-size: 13px; }
+.message { display: flex; align-items: flex-end; gap: 10px; max-width: min(82%, 690px); animation: message-in .35s cubic-bezier(.2,.8,.2,1) both; }
+.message.user { align-self: flex-end; flex-direction: row-reverse; }
+.message-avatar { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border-radius: 11px; color: var(--violet-dark); background: var(--violet-soft); font-size: 11px; font-weight: 850; }
+.message.user .message-avatar { color: #597362; background: #e4f5ed; }
+.message-content { min-width: 0; }
+.message-label { display: block; margin: 0 0 5px 3px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.message.user .message-label { text-align: right; }
+.message-bubble { padding: 12px 15px; border: 1px solid #f0eff7; border-radius: 17px 17px 17px 5px; color: #3d4056; background: #f8f8fc; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 3px 10px rgba(43,43,82,.025); }
+.message.user .message-bubble { border-color: transparent; border-radius: 17px 17px 5px 17px; color: white; background: linear-gradient(135deg, #7569fa, #6154e9); box-shadow: 0 7px 17px rgba(104,92,246,.18); }
+.message.error .message-bubble { border-color: #f5dede; color: #a94650; background: #fff7f6; }
+.message-time { display: block; margin: 5px 3px 0; color: #a2a3b2; font-size: 10px; }
+.typing-bubble { display: flex; align-items: center; gap: 5px; min-width: 64px; }
+.typing-dot { width: 6px; height: 6px; border-radius: 50%; background: #9a92f5; animation: typing 1.1s ease-in-out infinite; }
+.typing-dot:nth-child(2) { animation-delay: .15s; }
+.typing-dot:nth-child(3) { animation-delay: .3s; }
+.composer-area { padding: 0 clamp(18px, 4vw, 48px) 18px; }
+.suggestion-heading { margin: 0 0 9px 2px; color: #898ba0; font-size: 11px; font-weight: 750; }
+.suggestions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 14px; }
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 50px;
+  padding: 8px 11px;
+  border: 1px solid #eeedf6;
+  border-radius: 13px;
+  cursor: pointer;
+  text-align: left;
+  background: white;
+  transition: transform .22s, border-color .22s, background .22s, box-shadow .22s;
+}
+.suggestion:hover:not(:disabled) { transform: translateY(-3px); border-color: #d8d4ff; background: #fbfaff; box-shadow: 0 7px 18px rgba(68,58,150,.08); }
+.suggestion:active:not(:disabled) { transform: translateY(-1px) scale(.99); }
+.suggestion:disabled { cursor: wait; opacity: .55; }
+.suggestion-icon { display: grid; width: 31px; height: 31px; flex: 0 0 auto; place-items: center; border-radius: 10px; color: #6659e9; background: #f1efff; transition: transform .25s; }
+.suggestion:hover .suggestion-icon { transform: rotate(-7deg) scale(1.08); }
+.suggestion:nth-child(2) .suggestion-icon { color: #b98228; background: #fff6e4; }
+.suggestion:nth-child(3) .suggestion-icon { color: #278b70; background: #e8f8f1; }
+.suggestion-label { min-width: 0; font-size: 12px; font-weight: 750; }
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 9px 9px 9px 15px;
+  border: 1px solid #e8e7f0;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(39,37,77,.045);
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.composer:focus-within { transform: translateY(-1px); border-color: #c4beff; box-shadow: 0 0 0 4px rgba(104,92,246,.07), 0 8px 20px rgba(39,37,77,.06); }
+.composer textarea { width: 100%; min-height: 40px; max-height: 120px; resize: none; border: 0; outline: 0; padding: 10px 0; color: var(--ink); background: transparent; }
+.composer textarea::placeholder { color: #a2a4b4; }
+.send-button { width: 42px; min-width: 42px; height: 42px; min-height: 42px; border-radius: 13px; color: white; background: var(--violet); box-shadow: 0 5px 12px rgba(104,92,246,.25); }
+.send-button:hover:not(:disabled) { background: var(--violet-dark); box-shadow: 0 7px 16px rgba(104,92,246,.34); }
+.send-button:disabled { opacity: .65; }
+.send-icon { transition: transform .2s; }
+.send-button:hover .send-icon { transform: translate(2px, -2px); }
+.send-spinner { display: none; width: 17px; height: 17px; border: 2px solid rgba(255,255,255,.45); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
+.send-button.is-loading .send-icon { display: none; }
+.send-button.is-loading .send-spinner { display: block; }
+.composer-hint { display: flex; justify-content: space-between; gap: 12px; margin: 7px 4px 0; color: #a0a1af; font-size: 10px; }
+.chat-status { min-height: 19px; margin: 7px 4px 0; color: #8589a0; font-size: 11px; }
+.chat-status.error { color: #bf4c58; }
+.chat-status.success { color: #16835d; }
+.footer-note { padding: 0 24px 16px; color: #a4a5b2; text-align: center; font-size: 10px; }
+.toast { position: fixed; z-index: 5; right: 24px; bottom: 24px; padding: 12px 17px; border: 1px solid #e9e7f4; border-radius: 13px; color: var(--ink); background: white; box-shadow: 0 12px 32px rgba(37,39,78,.14); animation: toast-in .3s ease both; }
+.toast.hide { animation: toast-out .25s ease both; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes message-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes float { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes drift { 0%,100% { transform: translate(0,0); opacity: .55; } 50% { transform: translate(8px,-13px); opacity: 1; } }
+@keyframes twinkle { 0%,100% { transform: scale(.8); opacity: .45; } 50% { transform: scale(1.3); opacity: 1; } }
+@keyframes typing { 0%,60%,100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-5px); opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 980px) {
+  .app-shell { grid-template-columns: 280px minmax(0, 1fr); gap: 16px; padding: 18px; }
+  .profile-panel { padding: 21px 18px; }
+  .suggestions { grid-template-columns: 1fr; gap: 7px; }
+  .suggestion { min-height: 43px; }
+}
+@media (max-width: 720px) {
+  .app-shell { display: flex; flex-direction: column; padding: 13px; }
+  .profile-panel { order: 2; }
+  .workspace { order: 1; }
+  .brand { margin-bottom: 20px; }
+  .topbar { align-items: flex-start; margin: 7px 4px 14px; }
+  .topbar h1 { font-size: 25px; }
+  .date-pill { display: none; }
+  .chat-card { min-height: 72vh; min-height: 72dvh; }
+  .chat-header { padding: 15px; }
+  .messages { min-height: 260px; padding: 21px 14px; }
+  .message { max-width: 94%; }
+  .composer-area { padding: 0 13px 14px; }
+  .suggestions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .suggestion { flex-direction: column; justify-content: center; gap: 4px; padding: 8px 4px; text-align: center; }
+  .suggestion-label { font-size: 10px; }
+  .download-button { width: 38px; min-width: 38px; padding: 0; overflow: hidden; font-size: 0; }
+  .footer-note { padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+.app-shell { grid-template-columns: 252px minmax(0, 1fr); width: 100%; max-width: none; height: 100vh; height: 100dvh; min-height: 0; gap: 0; padding: 0; overflow: hidden; }
+.ambient { display: none; }
+.profile-panel { position: sticky; top: 0; display: flex; height: 100vh; min-height: 0; flex-direction: column; padding: 20px 14px; border: 0; border-right: 1px solid #e8e8ed; border-radius: 0; background: #f7f7f8; box-shadow: none; }
+.brand { margin: 0 0 28px 5px; }
+.sidebar-actions { display: grid; gap: 8px; }
+.sidebar-action { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 11px; cursor: pointer; color: #4a4b57; background: transparent; text-align: left; transition: background .2s, border-color .2s, transform .2s; }
+.sidebar-action:hover { transform: translateX(2px); border-color: #e7e6ed; background: #fff; }
+.sidebar-action.active { color: #292a35; background: #ececf0; font-weight: 750; }
+.history-heading { margin: 22px 10px 8px; color: #8b8c96; font-size: 11px; font-weight: 750; }
+.chat-list { display: grid; min-height: 0; flex: 1; align-content: start; gap: 3px; overflow-y: auto; margin: 0 -4px 12px; padding: 0 4px; }
+.history-item { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 9px 10px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; color: #4a4b57; background: transparent; text-align: left; transition: background .18s, border-color .18s; }
+.history-item:hover { border-color: #e7e6ed; background: rgba(255,255,255,.8); }
+.history-item.active { color: #292a35; background: #ececf0; }
+.history-item svg { flex: 0 0 auto; margin-top: 2px; color: #81828d; }
+.history-item-copy { min-width: 0; }
+.history-title { display: -webkit-box; overflow: hidden; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.history-date { display: block; margin-top: 3px; color: #999aa4; font-size: 10px; }
+.history-empty { padding: 9px 10px; color: #93949d; font-size: 11px; }
+.workspace { display: flex; min-width: 0; height: 100vh; height: 100dvh; min-height: 0; flex-direction: column; overflow: hidden; animation: none; }
+.topbar { display: none; }
+.chat-card { height: 100vh; height: 100dvh; min-height: 0; flex: 1; border: 0; border-radius: 0; background: #fff; box-shadow: none; }
+.chat-header { position: sticky; z-index: 2; top: 0; min-height: 65px; padding: 10px clamp(20px, 4vw, 48px); border-bottom-color: #f0f0f1; background: rgba(255,255,255,.94); backdrop-filter: blur(14px); }
+.mobile-menu { display: none; }
+.assistant-avatar { border-radius: 50%; color: #315e59; background: #e8f3f1; }
+.assistant-caption { color: #888994; }
+.messages { width: min(840px, 100%); min-height: 0; max-height: none; margin: 0 auto; padding: 30px 26px; }
+.welcome { min-height: 43vh; }
+.welcome-art { display: none; }
+.welcome h2 { font-size: 25px; letter-spacing: -.8px; }
+.welcome p { font-size: 14px; }
+.message { max-width: min(82%, 720px); }
+.message-avatar { border-radius: 50%; color: #315e59; background: #e8f3f1; }
+.message.user .message-avatar { color: #61745f; background: #eef2e9; }
+.message-bubble { border-color: #f0f0f2; border-radius: 18px; background: #f7f7f8; }
+.message.user .message-bubble { border-color: #efeff1; border-radius: 18px; color: #30313b; background: #f0f0f2; box-shadow: none; }
+.message-bubble p { margin: 0 0 .75em; }
+.message-bubble p:last-child { margin-bottom: 0; }
+.message-bubble h1, .message-bubble h2, .message-bubble h3, .message-bubble h4 { margin: .9em 0 .4em; font-size: 1.08em; letter-spacing: -.2px; }
+.message-bubble ul, .message-bubble ol { margin: .45em 0 .8em; padding-left: 1.5em; }
+.message-bubble li { padding-left: .15em; margin: .2em 0; }
+.message-bubble blockquote { margin: .7em 0; padding-left: 12px; border-left: 3px solid #d5d9d8; color: #666b70; }
+.message-bubble pre { overflow-x: auto; margin: .7em 0; padding: 12px; border-radius: 10px; color: #eceef2; background: #252833; }
+.message-bubble code { padding: .12em .35em; border-radius: 5px; background: rgba(90,95,105,.1); font: .9em ui-monospace, monospace; }
+.message-bubble pre code { padding: 0; color: inherit; background: transparent; }
+.message-bubble hr { height: 1px; margin: .8em 0; border: 0; background: #dedfe4; }
+.composer-area { position: sticky; bottom: 0; width: min(840px, 100%); margin: 0 auto; padding: 14px 26px 10px; background: linear-gradient(180deg, rgba(255,255,255,0), #fff 14%); }
+.suggestion-heading { color: #777984; }
+.suggestions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.suggestion { border-radius: 12px; }
+.suggestion-icon, .suggestion:nth-child(2) .suggestion-icon, .suggestion:nth-child(3) .suggestion-icon { color: #426d66; background: #edf5f2; }
+.composer { border-color: #e4e4e8; border-radius: 23px; padding: 8px 9px 8px 17px; background: #fff; box-shadow: 0 2px 8px rgba(32,35,58,.045); }
+.composer:focus-within { border-color: #bdcfca; box-shadow: 0 0 0 3px rgba(66,109,102,.08); }
+.send-button { border-radius: 50%; color: #fff; background: #315e59; box-shadow: none; }
+.send-button:hover:not(:disabled) { background: #244b47; box-shadow: none; }
+.footer-note { color: #a0a1a8; }
+.folder-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 21px 8px 8px; color: #8b8c96; font-size: 11px; font-weight: 750; }
+.folder-add { padding: 4px 7px; border: 0; border-radius: 7px; cursor: pointer; color: #466c66; background: #eaf2ef; font-size: 11px; font-weight: 700; }
+.folder-add:hover { background: #dcebe6; }
+.folder-form { display: flex; gap: 6px; margin: 0 2px 8px; }
+.folder-form[hidden], .profile-editor[hidden] { display: none; }
+.folder-form input { width: 100%; min-width: 0; height: 37px; padding: 0 9px; border: 1px solid #e4e6e8; border-radius: 9px; background: white; }
+.folder-form button { width: 36px; flex: 0 0 auto; border: 0; border-radius: 9px; cursor: pointer; color: white; background: #315e59; font-weight: 750; }
+.folder-form button.cancel-folder { width: 30px; color: #686a72; background: #ececef; }
+.folder-status { min-height: 0; margin: 0 4px 7px; color: #b04d57; font-size: 11px; }
+.folder-list { display: grid; max-height: 30vh; gap: 3px; overflow-y: auto; margin: 0 -4px 10px; padding: 0 4px; }
+.folder-item { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; color: #4a4b57; background: transparent; text-align: left; }
+.folder-item:hover { border-color: #e7e6ed; background: rgba(255,255,255,.8); }
+.folder-item.active { color: #292a35; background: #e8efec; font-weight: 750; }
+.folder-icon { color: #66877f; font-size: 15px; }
+.folder-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-empty { margin: 0; padding: 7px 10px; color: #93949d; font-size: 11px; line-height: 1.5; }
+.icon-button { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 1px solid #ededf1; border-radius: 50%; cursor: pointer; color: #666875; background: white; }
+.profile-button { min-height: 38px; padding: 0 12px; border: 1px solid #e9e8f4; color: #526e67; background: #fff; font-size: 12px; }
+.profile-button:hover:not(:disabled) { border-color: #cbd9d4; background: #f7faf8; }
+.profile-button:disabled { cursor: not-allowed; opacity: .45; }
+.profile-editor { width: min(840px, 100%); margin: 0 auto; padding: 18px 26px; border-bottom: 1px solid #eeeff0; background: #fbfcfb; }
+.profile-editor-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+.profile-editor-heading h2 { margin: 2px 0 3px; font-size: 17px; }
+.profile-editor-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+.profile-editor-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.profile-editor .field { margin-top: 10px; }
+.profile-editor .field input, .profile-editor .field textarea { background: white; }
+.profile-editor .field textarea { min-height: 64px; }
+.profile-editor-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.profile-editor-footer .status { flex: 1; margin: 0; }
+.profile-editor-footer .save-button { width: auto; min-width: 130px; padding: 0 14px; }
+.profile-editor .profile-progress { margin: 10px 0 7px; }
+@media (max-width: 980px) {
+  .app-shell { grid-template-columns: 220px minmax(0, 1fr); }
+  .profile-panel { padding-inline: 11px; }
+  .suggestions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .app-shell { display: flex; height: 100vh; height: 100dvh; flex-direction: column; padding: 0; }
+  .profile-panel { position: fixed; z-index: 6; top: 0; left: 0; display: flex; width: min(84vw, 300px); height: 100vh; height: 100dvh; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 18px 14px; border: 0; border-right: 1px solid #e8e8ed; transform: translateX(-105%); transition: transform .24s ease; }
+  body.sidebar-open .profile-panel { transform: translateX(0); box-shadow: 12px 0 35px rgba(25,27,42,.12); }
+  .brand { margin: 0 0 25px 5px; }
+  .sidebar-actions { display: grid; }
+  .sidebar-action { width: 100%; min-height: 44px; padding: 0 12px; }
+  .sidebar-action.active { display: flex; }
+  .workspace { width: 100%; height: 100vh; height: 100dvh; min-height: 0; }
+  .chat-card { height: 100%; min-height: 0; }
+  .chat-header { min-height: 58px; gap: 9px; padding: 8px 12px; }
+  .mobile-menu { display: grid; width: 36px; min-width: 36px; height: 36px; min-height: 36px; place-items: center; border: 1px solid #ededf1; border-radius: 50%; cursor: pointer; color: #5e6069; background: white; }
+  .assistant-id { flex: 1; }
+  .assistant-caption { font-size: 10px; }
+  .messages { min-height: 34vh; padding: 22px 14px; }
+  .welcome { min-height: 34vh; }
+  .welcome h2 { font-size: 21px; }
+  .message { max-width: 94%; }
+  .composer-area { padding: 14px 12px 8px; }
+  .suggestions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .suggestion { min-height: 44px; flex-direction: row; gap: 5px; padding: 6px 5px; text-align: left; }
+  .suggestion-icon { width: 26px; height: 26px; }
+  .suggestion-label { font-size: 10px; }
+  .composer-hint { font-size: 9px; }
+  .footer-note { padding: 0 12px 10px; }
+  .profile-editor { padding: 14px 12px; }
+  .profile-editor-fields { grid-template-columns: 1fr; gap: 0; }
+}
+.sidebar-backdrop { display: none; }
+@media (max-width: 720px) {
+  body.sidebar-open .sidebar-backdrop { position: fixed; z-index: 5; inset: 0; display: block; border: 0; background: rgba(25,27,42,.32); animation: fade-up .2s ease both; }
+}
+</style>
+</head>
+<body>
+<span class="ambient ambient-one" aria-hidden="true"></span>
+<span class="ambient ambient-two" aria-hidden="true"></span>
+<div class="app-shell">
+  <aside class="profile-panel" aria-label="앱 메뉴">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none"><path d="M12 20V10m0 4c-4.3 0-7-2.8-7-7 4.5 0 7 2.5 7 7Zm0-3c0-4 2.6-6.5 7-6.5 0 4.2-2.7 6.5-7 6.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span><span class="brand-name">AI</span><span class="brand-note">나를 알아가는 진로 대화</span></span>
+    </div>
+    <nav class="sidebar-actions" aria-label="주요 메뉴">
+      <button class="sidebar-action active" id="newChat" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>새 질문하기</span>
+      </button>
+    </nav>
+    <div class="folder-heading"><span>상담 폴더</span><button class="folder-add" id="newFolder" type="button">+ 사람 추가</button></div>
+    <form class="folder-form" id="folderForm" hidden>
+      <input id="folderNameInput" maxlength="80" placeholder="사람 이름" aria-label="상담 폴더에 표시할 사람 이름" required>
+      <button type="submit" aria-label="폴더 만들기">+</button>
+      <button class="cancel-folder" id="cancelFolder" type="button" aria-label="취소">×</button>
+    </form>
+    <p class="folder-status" id="folderStatus" role="status" aria-live="polite"></p>
+    <div class="folder-list" id="folderList" role="list" aria-label="사람별 상담 폴더"></div>
+    <div class="history-heading">이 폴더의 대화</div>
+    <div class="chat-list" id="chatList" role="list" aria-label="이전 상담"></div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="채팅 목록 닫기"></button>
+  <main class="workspace">
+    <header class="topbar">
+      <div><span class="eyebrow">YOUR NEXT CHAPTER</span><h1>진로의 다음 장을 함께 찾아요</h1><p>정답을 찾기보다, 나다운 방향을 차근차근 발견해요.</p></div>
+      <div class="date-pill"><span class="date-dot"></span><span id="today"></span></div>
+    </header>
+    <section class="chat-card" aria-label="진로 상담">
+      <div class="chat-header">
+        <button class="mobile-menu" id="mobileMenu" type="button" aria-label="채팅 목록 열기" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <div class="assistant-id">
+          <span class="assistant-avatar" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 3 14.2 9.8 21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m19 3 .8 2.2L22 6l-2.2.8L19 9l-.8-2.2L16 6l2.2-.8L19 3Z" fill="currentColor"/></svg>
+          </span>
+          <span><span class="assistant-name" id="activeFolderName">사람 폴더를 선택해 주세요</span><span class="assistant-caption"><span class="online-dot"></span>이 폴더의 상담 프로필을 사용해요</span></span>
+        </div>
+        <button class="button profile-button" id="editProfile" type="button" disabled>프로필</button>
+        <button class="button download-button" id="download" type="button" aria-label="상담 기록 텍스트 저장">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          상담 기록 저장
+        </button>
+      </div>
+      <section class="profile-editor" id="profileEditor" aria-label="선택한 폴더의 상담 프로필" hidden>
+        <div class="profile-editor-heading">
+          <div><span class="eyebrow">PERSONAL PROFILE</span><h2 id="profileEditorTitle">상담 프로필</h2><p>이 폴더에서만 사용하는 정보예요.</p></div>
+          <button class="icon-button" id="closeProfile" type="button" aria-label="프로필 편집 닫기">×</button>
+        </div>
+        <div class="profile-editor-fields">
+          <div class="field"><label for="major">희망 학과</label><input id="major" name="major" placeholder="예: 심리학과, 환경공학과" autocomplete="off"></div>
+          <div class="field"><label for="strengths">강점 과목</label><input id="strengths" name="strengths" placeholder="예: 생명과학, 국어" autocomplete="off"></div>
+          <div class="field"><label for="keywords">세특 · 동아리 키워드</label><textarea id="keywords" name="keywords" placeholder="기억에 남는 활동이나 관심 주제"></textarea></div>
+          <div class="field"><label for="concern">요즘 가장 큰 고민</label><textarea id="concern" name="concern" placeholder="정리되지 않은 생각도 괜찮아요"></textarea></div>
+        </div>
+        <div class="profile-progress" aria-label="프로필 작성 진행률"><div class="progress-caption"><span>프로필 채우기</span><span id="profileCount">0 / 4</span></div><div class="progress-track"><div class="progress-fill" id="profileProgress"></div></div></div>
+        <div class="profile-editor-footer">
+          <p class="status" id="profileStatus" role="status" aria-live="polite"></p>
+          <button class="button save-button" id="save" type="button"><span>이 폴더에 저장</span></button>
+        </div>
+      </section>
+      <section class="messages" id="messages" role="log" aria-label="상담 대화" aria-live="polite" aria-relevant="additions text">
+        <div class="welcome" id="welcome">
+          <div class="welcome-art" aria-hidden="true">
+            <svg width="39" height="39" viewBox="0 0 40 40" fill="none"><path d="M20 5v30M20 20c-8 0-13-5-13-13 8 0 13 5 13 13Zm0-5c0-7 5-12 13-12 0 7-5 12-13 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 35h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <h2 id="welcomeTitle">어떤 미래를 꿈꾸고 있나요?</h2>
+          <p id="welcomeText">잘하는 것, 좋아하는 것, 아직 막막한 것까지 편하게 이야기해 주세요. 함께 한 걸음씩 정리해 볼게요.</p>
+        </div>
+      </section>
+      <div class="composer-area">
+        <p class="suggestion-heading">바로 시작해 볼까요?</p>
+        <div class="suggestions">
+          <button class="suggestion" type="button" data-question="내 관심 분야와 활동을 살려 쓸 수 있는 세특 아이디어를 추천해줘.">
+            <span class="suggestion-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3 4 7l8 4 8-4-8-4Zm-8 9 8 4 8-4M4 17l8 4 8-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="suggestion-label">세특 아이디어</span>
+          </button>
+          <button class="suggestion" type="button" data-question="희망 학과 면접에서 나올 만한 질문 5개와 답변 방향을 알려줘.">
+            <span class="suggestion-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3a8 8 0 0 0-4.7 14.5V21h9.4v-3.5A8 8 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 21h6m-5-9 1.5 1.5L15 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="suggestion-label">면접 준비</span>
+          </button>
+          <button class="suggestion" type="button" data-question="내 관심 분야와 연결해서 읽기 좋은 책을 추천하고 이유도 알려줘.">
+            <span class="suggestion-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 7v14m0-14C9 4.5 5.5 4 3 5v14c2.5-1 6-.5 9 2m0-14c3-2.5 6.5-3 9-2v14c-2.5-1-6-.5-9 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="suggestion-label">독서 추천</span>
+          </button>
+        </div>
+        <form class="composer" id="form">
+          <textarea id="question" rows="1" aria-label="상담 질문" placeholder="궁금한 점이나 요즘 고민을 적어보세요" required></textarea>
+          <button class="button send-button" id="send" type="submit" aria-label="질문 전송">
+            <svg class="send-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="send-spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+        <div class="composer-hint"><span>Enter 전송 · Shift + Enter 줄바꿈</span><span>대화 내용은 상담 기록에 저장돼요</span></div>
+        <p class="chat-status" id="chatStatus" role="status" aria-live="polite"></p>
+      </div>
+      <p class="footer-note">AI가 생성한 답변은 참고용이에요. 중요한 진학 결정은 학교 선생님과도 상의해 주세요.</p>
+    </section>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const messages = $("messages");
+const questionInput = $("question");
+const profileFields = {
+  major: $("major"),
+  strengths: $("strengths"),
+  keywords: $("keywords"),
+  concern: $("concern")
+};
+const welcomeTemplate = $("welcome").cloneNode(true);
+const sessions = [];
+const conversations = [];
+let activeSessionId = null;
+let activeConversationId = null;
+let sending = false;
+let toastTimer;
+
+function setStatus(element, message, kind = "") {
+  element.textContent = message;
+  element.className = `status${kind ? ` ${kind}` : ""}`;
+}
+
+function setChatStatus(message, kind = "") {
+  $("chatStatus").textContent = message;
+  $("chatStatus").className = `chat-status${kind ? ` ${kind}` : ""}`;
+}
+
+function formatTime(value = new Date()) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit" }).format(date);
+}
+
+function updateProgress() {
+  const completed = Object.values(profileFields).filter(field => field.value.trim()).length;
+  $("profileCount").textContent = `${completed} / ${Object.keys(profileFields).length}`;
+  $("profileProgress").style.width = `${completed / Object.keys(profileFields).length * 100}%`;
+}
+
+function getActiveSession() {
+  return sessions.find(item => item.id === activeSessionId);
+}
+
+function updateSessionControls() {
+  const hasSession = Boolean(getActiveSession());
+  $("editProfile").disabled = !hasSession;
+  $("send").disabled = sending || !hasSession;
+  questionInput.disabled = sending || !hasSession;
+  document.querySelectorAll(".suggestion").forEach(button => {
+    button.disabled = sending || !hasSession;
+  });
+  $("download").disabled = !conversations.some(item =>
+    item.id === activeConversationId && item.sessionId === activeSessionId && item.messages.length
+  );
+}
+
+function loadProfileFields(session) {
+  const profile = session?.profile || {};
+  for (const [key, field] of Object.entries(profileFields)) {
+    field.value = typeof profile[key] === "string" ? profile[key] : "";
+  }
+  $("profileEditorTitle").textContent = session ? `${session.name} 상담 프로필` : "상담 프로필";
+  updateProgress();
+  updateSessionControls();
+}
+
+function createConversationId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function renderFolderList() {
+  const list = $("folderList");
+  list.replaceChildren();
+  if (!sessions.length) {
+    const empty = document.createElement("p");
+    empty.className = "folder-empty";
+    empty.textContent = "사람 추가를 눌러 상담 폴더를 만들어 주세요.";
+    list.append(empty);
+    return;
+  }
+  for (const session of sessions) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `folder-item${session.id === activeSessionId ? " active" : ""}`;
+    button.setAttribute("aria-current", session.id === activeSessionId ? "true" : "false");
+    const icon = document.createElement("span");
+    icon.className = "folder-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "▱";
+    const name = document.createElement("span");
+    name.className = "folder-name";
+    name.textContent = session.name;
+    button.append(icon, name);
+    button.addEventListener("click", () => selectSession(session.id));
+    list.append(button);
+  }
+}
+
+function renderConversationList() {
+  const list = $("chatList");
+  list.replaceChildren();
+  const folderConversations = conversations.filter(item => item.sessionId === activeSessionId);
+  const active = folderConversations.find(item => item.id === activeConversationId);
+  $("newChat").classList.toggle("active", Boolean(active && !active.messages.length));
+  const ordered = [...folderConversations].sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated));
+  if (!ordered.length) {
+    const empty = document.createElement("p");
+    empty.className = "history-empty";
+    empty.textContent = activeSessionId ? "아직 이 폴더의 대화가 없어요." : "폴더를 선택해 주세요.";
+    list.append(empty);
+    return;
+  }
+  for (const conversation of ordered) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `history-item${conversation.id === activeConversationId ? " active" : ""}`;
+    button.setAttribute("aria-current", conversation.id === activeConversationId ? "true" : "false");
+    const icon = document.createElement("span");
+    icon.className = "history-icon";
+    icon.textContent = "◦";
+    const copy = document.createElement("span");
+    copy.className = "history-item-copy";
+    const title = document.createElement("span");
+    title.className = "history-title";
+    title.textContent = conversation.title || "새 질문하기";
+    const date = document.createElement("span");
+    date.className = "history-date";
+    date.textContent = formatTime(conversation.updated);
+    copy.append(title, date);
+    button.append(icon, copy);
+    button.addEventListener("click", () => selectConversation(conversation.id));
+    list.append(button);
+  }
+}
+
+function renderConversation(conversation) {
+  messages.replaceChildren();
+  if (!conversation || !conversation.messages.length) {
+    const welcome = welcomeTemplate.cloneNode(true);
+    if (!getActiveSession()) {
+      welcome.querySelector("#welcomeTitle").textContent = "사람 상담 폴더를 만들어 주세요";
+      welcome.querySelector("#welcomeText").textContent = "왼쪽의 사람 추가를 눌러 이름을 입력하면, 사람마다 다른 상담 프로필과 대화를 따로 관리할 수 있어요.";
+    } else {
+      welcome.querySelector("#welcomeTitle").textContent = `${getActiveSession().name}님과 어떤 이야기를 나눌까요?`;
+      welcome.querySelector("#welcomeText").textContent = "이 폴더의 프로필은 다른 사람 폴더와 공유되지 않아요. 프로필 버튼에서 상담 정보를 입력할 수 있어요.";
+    }
+    messages.append(welcome);
+    return;
+  }
+  for (const message of conversation.messages) {
+    appendMessage(message.role, message.text, message.time, message.error);
+  }
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function selectConversation(id) {
+  const conversation = conversations.find(item => item.id === id && item.sessionId === activeSessionId);
+  if (!conversation) return;
+  activeConversationId = id;
+  renderConversationList();
+  renderConversation(conversation);
+  updateSessionControls();
+  setSidebarOpen(false);
+}
+
+function selectSession(id) {
+  const session = sessions.find(item => item.id === id);
+  if (!session) return;
+  activeSessionId = id;
+  const latest = conversations
+    .filter(item => item.sessionId === id)
+    .sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated))[0];
+  activeConversationId = latest ? latest.id : null;
+  $("activeFolderName").textContent = session.name;
+  $("profileEditor").hidden = true;
+  loadProfileFields(session);
+  renderFolderList();
+  if (latest) {
+    renderConversationList();
+    renderConversation(latest);
+  } else {
+    startNewChat();
+  }
+  setChatStatus("");
+  setSidebarOpen(false);
+}
+
+function startNewChat() {
+  if (!getActiveSession()) {
+    setChatStatus("먼저 사람 상담 폴더를 만들어 주세요.", "error");
+    renderConversation(null);
+    return;
+  }
+  let conversation = conversations.find(item => item.id === activeConversationId);
+  if (!conversation || conversation.sessionId !== activeSessionId || conversation.messages.length) {
+    conversation = {
+      id: createConversationId(),
+      sessionId: activeSessionId,
+      title: "새 질문하기",
+      messages: [],
+      updated: new Date().toISOString()
+    };
+    conversations.unshift(conversation);
+  }
+  activeConversationId = conversation.id;
+  renderConversationList();
+  renderConversation(conversation);
+  updateSessionControls();
+  setChatStatus("");
+  setSidebarOpen(false);
+  questionInput.focus();
+}
+
+function setSidebarOpen(open) {
+  document.body.classList.toggle("sidebar-open", open);
+  $("mobileMenu").setAttribute("aria-expanded", String(open));
+}
+
+function renderInline(parent, text) {
+  const pattern = /(\*\*([^*]+)\*\*|__([^_]+)__|`([^`]+)`|\*([^*\n]+)\*|_([^_\n]+)_)/g;
+  let cursor = 0;
+  for (const match of text.matchAll(pattern)) {
+    parent.append(document.createTextNode(text.slice(cursor, match.index)));
+    const tag = match[2] || match[3] ? "strong" : match[4] ? "code" : "em";
+    const node = document.createElement(tag);
+    node.textContent = match[2] || match[3] || match[4] || match[5] || match[6];
+    parent.append(node);
+    cursor = match.index + match[0].length;
+  }
+  parent.append(document.createTextNode(text.slice(cursor)));
+}
+
+function renderFormattedText(parent, text) {
+  const lines = text.replace(/\r/g, "").split("\n");
+  let paragraph = [];
+  let list = null;
+  let code = null;
+  let codeLines = [];
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    const node = document.createElement("p");
+    renderInline(node, paragraph.join(" "));
+    parent.append(node);
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (list) parent.append(list);
+    list = null;
+  };
+  for (const line of lines) {
+    const heading = line.match(/^\s{0,3}(#{1,6})\s+(.+)$/);
+    const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+    const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (/^\s*```/.test(line)) {
+      flushParagraph();
+      flushList();
+      if (code) {
+        const pre = document.createElement("pre");
+        const content = document.createElement("code");
+        content.textContent = codeLines.join("\n");
+        pre.append(content);
+        parent.append(pre);
+        code = null;
+        codeLines = [];
+      } else {
+        code = true;
+      }
+      continue;
+    }
+    if (code) {
+      codeLines.push(line);
+      continue;
+    }
+    if (!line.trim()) {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+    if (heading) {
+      flushParagraph();
+      flushList();
+      const node = document.createElement(`h${heading[1].length}`);
+      renderInline(node, heading[2]);
+      parent.append(node);
+    } else if (/^\s*(---+|___+|\*\*\*+)\s*$/.test(line)) {
+      flushParagraph();
+      flushList();
+      parent.append(document.createElement("hr"));
+    } else if (unordered || ordered) {
+      flushParagraph();
+      const kind = unordered ? "ul" : "ol";
+      if (list && list.tagName.toLowerCase() !== kind) flushList();
+      if (!list) list = document.createElement(kind);
+      const item = document.createElement("li");
+      renderInline(item, (unordered || ordered)[1]);
+      list.append(item);
+    } else if (/^\s*>\s?/.test(line)) {
+      flushParagraph();
+      flushList();
+      const quote = document.createElement("blockquote");
+      renderInline(quote, line.replace(/^\s*>\s?/, ""));
+      parent.append(quote);
+    } else {
+      flushList();
+      paragraph.push(line.trim());
+    }
+  }
+  flushParagraph();
+  flushList();
+  if (code) {
+    const pre = document.createElement("pre");
+    pre.textContent = codeLines.join("\n");
+    parent.append(pre);
+  }
+}
+
+function appendMessage(role, text, time = new Date(), error = false) {
+  $("welcome")?.remove();
+  const wrapper = document.createElement("article");
+  wrapper.className = `message ${role}${error ? " error" : ""}`;
+  const avatar = document.createElement("span");
+  avatar.className = "message-avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = role === "user" ? "나" : "AI";
+  const content = document.createElement("div");
+  content.className = "message-content";
+  const label = document.createElement("span");
+  label.className = "message-label";
+  label.textContent = role === "user" ? "나" : "AI";
+  const bubble = document.createElement("div");
+  bubble.className = "message-bubble";
+  renderFormattedText(bubble, text);
+  const timestamp = document.createElement("time");
+  timestamp.className = "message-time";
+  timestamp.textContent = formatTime(time);
+  content.append(label, bubble, timestamp);
+  wrapper.append(avatar, content);
+  messages.append(wrapper);
+  messages.scrollTo({ top: messages.scrollHeight, behavior: "smooth" });
+  return wrapper;
+}
+
+function showTyping() {
+  const wrapper = document.createElement("article");
+  wrapper.className = "message assistant typing-message";
+  wrapper.setAttribute("aria-label", "답변 작성 중");
+  const avatar = document.createElement("span");
+  avatar.className = "message-avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = "AI";
+  const content = document.createElement("div");
+  content.className = "message-content";
+  const label = document.createElement("span");
+  label.className = "message-label";
+  label.textContent = "답변을 정리하고 있어요";
+  const bubble = document.createElement("div");
+  bubble.className = "message-bubble typing-bubble";
+  bubble.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+  content.append(label, bubble);
+  wrapper.append(avatar, content);
+  messages.append(wrapper);
+  messages.scrollTo({ top: messages.scrollHeight, behavior: "smooth" });
+  return wrapper;
+}
+
+async function requestJson(url, options = {}) {
+  const response = await fetch(url, { cache: "no-store", ...options });
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(`서버 응답을 읽을 수 없어요 (${response.status})`);
+  }
+  if (!response.ok) throw new Error(data.error || `요청에 실패했어요 (${response.status})`);
+  return data;
+}
+
+async function loadPageData() {
+  const results = await Promise.allSettled([
+    requestJson("/api/sessions"),
+    requestJson("/api/history")
+  ]);
+  if (results[0].status === "fulfilled" && Array.isArray(results[0].value)) {
+    sessions.push(...results[0].value.filter(item =>
+      item && typeof item.id === "string" && typeof item.name === "string"
+    ));
+    renderFolderList();
+  } else if (results[0].status === "rejected") {
+    setChatStatus(`상담 폴더를 불러오지 못했어요: ${results[0].reason.message}`, "error");
+  }
+  if (results[1].status === "fulfilled" && Array.isArray(results[1].value)) {
+    const grouped = new Map();
+    for (const [index, item] of results[1].value.entries()) {
+      if (!item || typeof item.question !== "string") continue;
+      const sessionId = typeof item.session_id === "string" && item.session_id
+        ? item.session_id
+        : "legacy";
+      const id = typeof item.conversation_id === "string" && item.conversation_id
+        ? item.conversation_id
+        : `legacy-${index}`;
+      const time = item.time || new Date().toISOString();
+      const key = `${sessionId}:${id}`;
+      let conversation = grouped.get(key);
+      if (!conversation) {
+        conversation = { id, sessionId, title: item.question, messages: [], updated: time };
+        grouped.set(key, conversation);
+      }
+      conversation.messages.push({ role: "user", text: item.question, time });
+      if (typeof item.answer === "string") {
+        conversation.messages.push({ role: "assistant", text: item.answer, time });
+      }
+      conversation.title = conversation.messages.find(message => message.role === "user").text;
+      conversation.updated = time;
+    }
+    conversations.push(...grouped.values());
+    conversations.sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated));
+  } else if (results[1].status === "rejected") {
+    setChatStatus(`상담 기록을 불러오지 못했어요: ${results[1].reason.message}`, "error");
+  }
+  const firstSession = sessions.find(item => item.id === "legacy") || sessions[0];
+  if (firstSession) {
+    selectSession(firstSession.id);
+  } else {
+    activeSessionId = null;
+    activeConversationId = null;
+    $("activeFolderName").textContent = "사람 폴더를 선택해 주세요";
+    loadProfileFields(null);
+    renderFolderList();
+    renderConversationList();
+    renderConversation(null);
+    updateSessionControls();
+  }
+}
+
+async function saveProfile() {
+  const session = getActiveSession();
+  if (!session) return;
+  const button = $("save");
+  const sessionId = session.id;
+  const profile = Object.fromEntries(
+    Object.entries(profileFields).map(([key, field]) => [key, field.value.trim()])
+  );
+  button.disabled = true;
+  setStatus($("profileStatus"), "이 폴더의 프로필을 저장하고 있어요...");
+  try {
+    await requestJson("/api/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId, profile })
+    });
+    session.profile = profile;
+    if (activeSessionId === sessionId) {
+      setStatus($("profileStatus"), "이 폴더에 저장했어요.", "success");
+    }
+  } catch (error) {
+    if (activeSessionId === sessionId) {
+      setStatus($("profileStatus"), `저장하지 못했어요: ${error.message}`, "error");
+    }
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function setSendingState(value) {
+  sending = value;
+  $("send").classList.toggle("is-loading", value);
+  updateSessionControls();
+}
+
+async function sendQuestion(text) {
+  if (sending || !getActiveSession() || !text.trim()) return;
+  const question = text.trim();
+  const sessionId = activeSessionId;
+  let conversation = conversations.find(item =>
+    item.id === activeConversationId && item.sessionId === sessionId
+  );
+  if (!conversation) {
+    startNewChat();
+    conversation = conversations.find(item =>
+      item.id === activeConversationId && item.sessionId === sessionId
+    );
+  }
+  if (!conversation) return;
+  const firstQuestion = !conversation.messages.some(message => message.role === "user");
+  const userTime = new Date().toISOString();
+  conversation.messages.push({ role: "user", text: question, time: userTime });
+  if (firstQuestion) conversation.title = question;
+  conversation.updated = userTime;
+  questionInput.value = "";
+  questionInput.style.height = "auto";
+  appendMessage("user", question, userTime);
+  renderConversationList();
+  updateSessionControls();
+  setSendingState(true);
+  setChatStatus("답변을 준비하고 있어요. 질문에 따라 잠시 걸릴 수 있어요.");
+  const typing = showTyping();
+  try {
+    const result = await requestJson("/api/counsel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, session_id: sessionId, conversation_id: conversation.id })
+    });
+    if (typeof result.answer !== "string" || !result.answer.trim()) {
+      throw new Error("상담 서버에서 빈 답변을 받았어요.");
+    }
+    const answerTime = new Date().toISOString();
+    conversation.messages.push({ role: "assistant", text: result.answer, time: answerTime });
+    conversation.updated = answerTime;
+    typing.remove();
+    if (activeSessionId === sessionId && activeConversationId === conversation.id) {
+      appendMessage("assistant", result.answer, answerTime);
+      setChatStatus("");
+    }
+    renderConversationList();
+    updateSessionControls();
+  } catch (error) {
+    const errorText = `답변을 가져오지 못했어요.\n${error.message}`;
+    conversation.messages.push({ role: "assistant", text: errorText, time: new Date().toISOString(), error: true });
+    typing.remove();
+    if (activeSessionId === sessionId && activeConversationId === conversation.id) {
+      appendMessage("assistant", errorText, new Date(), true);
+      setChatStatus("연결이나 모델 상태를 확인한 뒤 다시 시도해 주세요.", "error");
+    }
+    renderConversationList();
+    updateSessionControls();
+  } finally {
+    setSendingState(false);
+    questionInput.focus();
+  }
+}
+
+function showToast(message) {
+  document.querySelector(".toast")?.remove();
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "status");
+  toast.textContent = message;
+  document.body.append(toast);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.add("hide");
+    setTimeout(() => toast.remove(), 260);
+  }, 2600);
+}
+
+function downloadTranscript() {
+  const conversation = conversations.find(item =>
+    item.id === activeConversationId && item.sessionId === activeSessionId
+  );
+  const lines = (conversation?.messages || []).map(item => {
+    const speaker = item.role === "user" ? "나" : "AI";
+    const timestamp = formatTime(item.time);
+    return `[${timestamp}] ${speaker}\n${item.text}`;
+  });
+  const contents = lines.length ? lines.join("\n\n") : "아직 상담 기록이 없습니다.";
+  const blobUrl = URL.createObjectURL(new Blob([contents], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = blobUrl;
+  const folderName = (getActiveSession()?.name || "상담").replace(/[\\/:*?"<>|]/g, "_");
+  link.download = `${folderName}_상담기록_${new Date().toISOString().slice(0, 10)}.txt`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  showToast("상담 기록 텍스트를 저장했어요.");
+}
+
+async function createFolder(event) {
+  event.preventDefault();
+  const name = $("folderNameInput").value.trim();
+  if (!name) return;
+  const submit = $("folderForm").querySelector('[type="submit"]');
+  submit.disabled = true;
+  $("folderStatus").textContent = "";
+  try {
+    const session = await requestJson("/api/sessions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name })
+    });
+    sessions.unshift(session);
+    $("folderForm").reset();
+    $("folderForm").hidden = true;
+    renderFolderList();
+    selectSession(session.id);
+    $("profileEditor").hidden = false;
+    $("major").focus();
+  } catch (error) {
+    $("folderStatus").textContent = `폴더를 만들지 못했어요: ${error.message}`;
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+Object.values(profileFields).forEach(field => field.addEventListener("input", updateProgress));
+$("save").addEventListener("click", saveProfile);
+$("newChat").addEventListener("click", startNewChat);
+$("newFolder").addEventListener("click", () => {
+  $("folderForm").hidden = false;
+  $("folderNameInput").focus();
+});
+$("folderForm").addEventListener("submit", createFolder);
+$("cancelFolder").addEventListener("click", () => {
+  $("folderForm").reset();
+  $("folderForm").hidden = true;
+  $("folderStatus").textContent = "";
+});
+$("editProfile").addEventListener("click", () => {
+  if (!getActiveSession()) return;
+  $("profileEditor").hidden = !$("profileEditor").hidden;
+  if (!$("profileEditor").hidden) $("major").focus();
+});
+$("closeProfile").addEventListener("click", () => { $("profileEditor").hidden = true; });
+$("mobileMenu").addEventListener("click", () => setSidebarOpen(!document.body.classList.contains("sidebar-open")));
+$("sidebarBackdrop").addEventListener("click", () => setSidebarOpen(false));
+$("download").addEventListener("click", downloadTranscript);
+document.querySelectorAll(".suggestion").forEach(button => {
+  button.addEventListener("click", () => sendQuestion(button.dataset.question));
+});
+$("form").addEventListener("submit", event => {
+  event.preventDefault();
+  sendQuestion(questionInput.value);
+});
+questionInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    $("form").requestSubmit();
+  }
+});
+questionInput.addEventListener("input", () => {
+  questionInput.style.height = "auto";
+  questionInput.style.height = `${Math.min(questionInput.scrollHeight, 120)}px`;
+});
+loadPageData();
+</script>
+</body>
+</html>

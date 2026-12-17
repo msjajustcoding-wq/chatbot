@@ -1,0 +1,12 @@
+[
+  {
+    "id": "legacy",
+    "name": "기존 상담",
+    "profile": {
+      "major": "침대 학과",
+      "strengths": "잠자기",
+      "keywords": "세특 쓰기 귀찮음",
+      "concern": "너무 피곤함"
+    }
+  }
+]
